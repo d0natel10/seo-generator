@@ -1,0 +1,105 @@
+{
+  "nodes": [
+    {
+      "id": "prompt-template",
+      "type": "promptTemplate",
+      "position": {
+        "x": 250,
+        "y": 100
+      },
+      "data": {
+        "label": "SEO Prompt Template",
+        "template": "Ты — Senior SEO-специалист и копирайтер для e-commerce. Создай SEO-описание товара на русском языке.\n\n**Данные о товаре:**\n- Название: {product_name}\n- Категория: {category}\n- Ключевые слова: {keywords}\n\n**Требования:**\n1. Title — 50-60 символов, включи главное ключевое слово ближе к началу\n2. Meta Description — 150-160 символов, призыв к действию (CTA)\n3. H1 — 1 заголовок, точное соответствие названию товара + категория\n4. Description — 2-3 абзаца (300-500 символов), естественное вхождение ключевых слов (2-3%), уникальность > 95%\n5. Bullets — 4-6 пунктов преимуществ, каждый 80-120 символов\n\n**Формат ответа — строго JSON:**\n{\n  \"title\": \"...\",\n  \"meta_description\": \"...\",\n  \"h1\": \"...\",\n  \"description\": \"...\",\n  \"bullets\": [\"...\", \"...\", \"...\"]\n}\n\nОтветь ТОЛЬКО JSON, без markdown-блоков, без пояснений.",
+        "inputVariables": [
+          "product_name",
+          "category",
+          "keywords"
+        ]
+      }
+    },
+    {
+      "id": "llm-chain",
+      "type": "llmChain",
+      "position": {
+        "x": 250,
+        "y": 300
+      },
+      "data": {
+        "label": "LLM Chain",
+        "model": {
+          "name": "gpt-4o-mini",
+          "temperature": 0.3,
+          "maxTokens": 1500,
+          "topP": 0.9,
+          "frequencyPenalty": 0.2,
+          "presencePenalty": 0.1
+        }
+      }
+    },
+    {
+      "id": "structured-output-parser",
+      "type": "structuredOutputParser",
+      "position": {
+        "x": 250,
+        "y": 500
+      },
+      "data": {
+        "label": "Structured Output Parser",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 70
+            },
+            "meta_description": {
+              "type": "string",
+              "minLength": 50,
+              "maxLength": 170
+            },
+            "h1": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 100
+            },
+            "description": {
+              "type": "string",
+              "minLength": 100,
+              "maxLength": 600
+            },
+            "bullets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 20,
+                "maxLength": 130
+              },
+              "minItems": 4,
+              "maxItems": 6
+            }
+          },
+          "required": [
+            "title",
+            "meta_description",
+            "h1",
+            "description",
+            "bullets"
+          ]
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "prompt-template",
+      "target": "llm-chain"
+    },
+    {
+      "id": "e2",
+      "source": "llm-chain",
+      "target": "structured-output-parser"
+    }
+  ]
+}
